@@ -1,2 +1,2 @@
 # museni
-website made by schoolers for non-commercial project.
+website made by schoolers for a non-commercial project.
