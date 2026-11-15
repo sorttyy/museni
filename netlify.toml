@@ -1,0 +1,9 @@
+[build]
+  command = "node build-netlify.mjs"
+  publish = "public"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Static site only at this stage. No API secrets belong in the published folder.
+# Server-side AI will be connected separately after the website build is verified.
