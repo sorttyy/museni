@@ -1,0 +1,13 @@
+{
+  "name": "museni",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node unpack-assets.mjs",
+    "start": "node unpack-assets.mjs && node --env-file-if-exists=.env server.mjs"
+  }
+}
