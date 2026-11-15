@@ -18,3 +18,12 @@ if(assets.some(n=>/^3d-/.test(n)))throw new Error('Unexpected removed decoration
 const html=await readFile(path.join(output,'index.html'),'utf8');
 if(!html.includes('app.js'))throw new Error('Site entry point missing');
 console.log('MUSENI Netlify build complete: '+assets.length+' asset files in public/. AI remains disconnected.');
+
+// Basic crawl discovery; does not guarantee search indexing or ranking.
+const home=new URL(process.env.URL||'https://jolly-crostata-adccd9.netlify.app').origin+'/';
+if(!home.startsWith('https://'))throw new Error('HTTPS site origin required');
+let entry=await readFile(path.join(output,'index.html'),'utf8');
+entry=entry.replace(/(<link rel="canonical" href=")[^"]+("\s*\/?>)/,'$1'+home+'$2').replace(/(<meta property="og:url" content=")[^"]+("\s*\/?>)/,'$1'+home+'$2');
+await writeFile(path.join(output,'index.html'),entry);
+await writeFile(path.join(output,'robots.txt'),'User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: '+home+'sitemap.xml\n');
+await writeFile(path.join(output,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+home+'</loc></url></urlset>\n');

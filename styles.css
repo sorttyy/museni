@@ -143,3 +143,6 @@ body{background:var(--paper);color:var(--ink)}.rb-hero{background:linear-gradien
 
 /* CLEAN: remove decorative illustration space, keep all section motion. */
 .rb-hero-footnote{display:block;min-height:0;max-width:340px}.rb-closet .section-head{min-height:0}.journal-heading-art{margin:0;align-self:center}.journal-feature>div{padding-bottom:40px}.journal-feature>div>p{padding-right:0}@media(max-width:600px){.rb-hero-footnote{min-height:0;margin-top:24px}.rb-closet .section-head{min-height:0}.journal-heading-art{align-self:flex-start}.journal-feature>div{padding-bottom:28px}.journal-feature>div>.text-link{max-width:none}}
+
+/* Mobile: real vector arrows, no emoji fonts. */
+.museni-ui-arrow{display:inline-block;width:1em;height:1em;min-width:1em;flex:0 0 auto;vertical-align:-.13em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;overflow:visible;pointer-events:none}.rb-circle-arrow .museni-ui-arrow{width:20px;height:20px}
