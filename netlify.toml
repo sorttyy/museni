@@ -5,5 +5,4 @@
 [build.environment]
   NODE_VERSION = "24"
 
-# Static site only at this stage. No API secrets belong in the published folder.
-# Server-side AI will be connected separately after the website build is verified.
+# AI is available only in deploy previews; production is disabled in the function.
