@@ -5,7 +5,7 @@ const CF_URL='https://api.cloudflare.com/client/v4/accounts/b1433578c32c4c2cc31f
 const recent=new Map();
 const json=(status,body)=>Response.json(body,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff'}});
 export default async request=>{
- const url=new URL(request.url); const active=process.env.CONTEXT==='deploy-preview'&&!!process.env.CLOUDFLARE_AI_TOKEN;
+ const url=new URL(request.url); const active=url.hostname==='deploy-preview-1--museni-wardrobe.netlify.app'&&!!process.env.CLOUDFLARE_AI_TOKEN;
  if(url.pathname.endsWith('/status') || url.pathname.endsWith('/status/'))return json(200,{mode:active?'ai':'local',provider:active?'Cloudflare Workers AI · Mistral':'не настроен',vision:active,freeOnly:false,verified:false});
  if(!url.pathname.endsWith('/stylist'))return json(404,{error:'Не найдено.'});
  if(request.method!=='POST')return json(405,{error:'Метод не поддерживается.'});
