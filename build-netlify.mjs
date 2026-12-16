@@ -7,7 +7,7 @@ await import('./unpack-assets.mjs');
 const output=path.join(root,'public');
 await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});
-for(const name of ['index.html','privacy.html','app.js','styles.css','NUNITO-LICENSE.txt','FONT-LICENSE.txt'])await cp(path.join(root,name),path.join(output,name));
+for(const name of ['index.html','privacy.html','app.js','styles.css','NUNITO-LICENSE.txt','FONT-LICENSE.txt','account.html','cloud.css','cloud-config.js','cloud.js'])await cp(path.join(root,name),path.join(output,name));
 await cp(path.join(root,'assets'),path.join(output,'assets'),{recursive:true});
 // This deployment fixes static content. AI is deliberately not advertised as connected.
 await mkdir(path.join(output,'api','status'),{recursive:true});
