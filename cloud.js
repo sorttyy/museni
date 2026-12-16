@@ -9,7 +9,20 @@
   if (!/^https:\/\//.test(cfg.url) || /^sb_secret_/.test(cfg.publishableKey)) {
     status('Ошибка настроек кабинета. Нужен публичный ключ Supabase, а не секретный.'); return;
   }
-  const client = window.supabase.createClient(cfg.url, cfg.publishableKey);
+  // Do not leave authentication requests waiting indefinitely on a bad connection.
+  const boundedFetch = (url, options = {}) => fetch(url, {...options, signal: options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000)});
+  const client = window.supabase.createClient(cfg.url, cfg.publishableKey, { global: { fetch: boundedFetch } });
+  let authBusy = false;
+  async function withAuthProgress(text, action) {
+    if (authBusy) return;
+    authBusy = true;
+    const buttons = document.querySelectorAll('#auth-form button');
+    buttons.forEach(button => button.disabled = true);
+    status(text);
+    try { await action(); }
+    catch (error) { message(error, 'Соединение прервалось или заняло слишком много времени.'); }
+    finally { authBusy = false; buttons.forEach(button => button.disabled = false); }
+  }
   let currentUser = null;
   let loadGeneration = 0;
   function message(error, fallback) {
@@ -81,28 +94,33 @@
       item.append(title,body,del);wrap.append(item);
     }
   }
-  $('auth-form').addEventListener('submit',async e=>{
-    e.preventDefault(); status('Входим…');
-    const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-    $('password').value='';
-    if(error){message(error,'Не удалось войти. Проверь почту, пароль и подтверждение почты.');return;}
-    signedIn(data.user);status('Вы вошли в кабинет.');
+  $('auth-form').addEventListener('submit', e => {
+    e.preventDefault();
+    withAuthProgress('Входим… Это может занять несколько секунд.', async () => {
+      const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+      $('password').value='';
+      if(error){message(error,'Не удалось войти. Проверь почту, пароль и подтверждение почты.');return;}
+      signedIn(data.user);status('Вы вошли в кабинет.');
+    });
   });
-  $('signup').addEventListener('click',async()=>{
+  $('signup').addEventListener('click',()=>{
     const email=$('email').value.trim(),password=$('password').value;
     if(!$('email').validity.valid || !email || password.length<6){status('Введи почту и пароль не короче 6 символов.');return;}
-    status('Регистрируем…');
-    const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+'/account.html'}});
-    $('password').value='';
-    if(error){message(error,'Регистрация не удалась.');return;}
-    if(data.session){signedIn(data.user);status('Регистрация завершена.');}
-    else status('Если регистрация разрешена, проверь почту и перейди по ссылке подтверждения. Затем войди.');
+    withAuthProgress('Регистрируем… Это может занять несколько секунд.', async () => {
+      const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+'/account.html'}});
+      $('password').value='';
+      if(error){message(error,'Регистрация не удалась.');return;}
+      if(data.session){signedIn(data.user);status('Регистрация завершена.');}
+      else status('Если регистрация разрешена, проверь почту и перейди по ссылке подтверждения. Затем войди.');
+    });
   });
-  $('reset').addEventListener('click',async()=>{
+  $('reset').addEventListener('click',()=>{
     const email=$('email').value.trim();if(!email || !$('email').validity.valid){status('Сначала введи почту.');return;}
-    const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/account.html'});
-    if(error){message(error,'Не удалось запросить восстановление.');return;}
-    status('Если адрес зарегистрирован, на него придёт ссылка для смены пароля.');
+    withAuthProgress('Запрашиваем письмо…', async () => {
+      const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/account.html'});
+      if(error){message(error,'Не удалось запросить восстановление.');return;}
+      status('Если адрес зарегистрирован, на него придёт ссылка для смены пароля.');
+    });
   });
   $('recovery-form').addEventListener('submit',async e=>{
     e.preventDefault(); const pass=$('new-password').value;
