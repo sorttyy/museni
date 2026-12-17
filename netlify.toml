@@ -5,4 +5,4 @@
 [build.environment]
   NODE_VERSION = "24"
 
-# AI is available only in deploy previews; production is disabled in the function.
+# The AI function uses separate secrets for preview and production.
